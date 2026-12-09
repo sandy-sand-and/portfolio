@@ -1,8 +1,10 @@
+// Footer year
 document.getElementById("year").textContent = new Date().getFullYear();
 
-const blocks = document.querySelectorAll(".hero, section, footer");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// ---------- Scroll fade and push back ----------
+const blocks = document.querySelectorAll(".hero, section, footer");
 const limit = (n) => Math.min(Math.max(n, 0), 1);
 
 function animate() {
@@ -14,7 +16,6 @@ function animate() {
     const bottom = top + height;
 
     const enter = limit((screen - top) / Math.min(screen * 0.35, height));
-
     const exit = limit(1 - bottom / Math.min(screen * 0.6, height));
 
     block.style.opacity = enter * (1 - exit);
@@ -40,7 +41,7 @@ if (!reduceMotion) {
   animate();
 }
 
-// Background stars + email button explosion
+// ---------- Background stars + email explosion ----------
 (() => {
   const canvas = document.createElement("canvas");
   canvas.id = "dots";
@@ -48,7 +49,7 @@ if (!reduceMotion) {
   const ctx = canvas.getContext("2d");
 
   const MAX_MOVE = 5;       // cursor drift in pixels
-  const GATHER_TIME = 1200; // stars flying to the button (ms)
+  const GATHER_TIME = 1800; // stars flying to the button (ms)
   const WAIT_TIME = 1000;   // explosion, then Gmail (ms)
 
   let stars = [];
@@ -107,16 +108,30 @@ if (!reduceMotion) {
 
     if (mode === "gather") {
       const t = Math.min(elapsed / GATHER_TIME, 1);
-      const pull = t * t * t; // starts slow, then rushes in
       drawGlow(20 + 90 * t, t);
 
       stars.forEach((s) => {
-        const dx = s.fromX - center.x;
-        const dy = s.fromY - center.y;
-        const spin = pull * 2.5; // spiral effect
-        const x = center.x + (dx * Math.cos(spin) - dy * Math.sin(spin)) * (1 - pull);
-        const y = center.y + (dx * Math.sin(spin) + dy * Math.cos(spin)) * (1 - pull);
-        drawStar(x, y, s.size, Math.min(s.opacity + t, 1));
+        const local = Math.min(Math.max((t - s.delay) / (1 - s.delay), 0), 1);
+        const pull = local * local * local;
+
+        const dx = center.x - s.fromX;
+        const dy = center.y - s.fromY;
+        const length = Math.hypot(dx, dy) || 1;
+        const curve = Math.sin(pull * Math.PI) * s.bend;
+
+        const x = s.fromX + dx * pull - (dy / length) * curve;
+        const y = s.fromY + dy * pull + (dx / length) * curve;
+
+        // light trail
+        const tail = pull * (1 - pull) * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - dx * tail, y - dy * tail);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        drawStar(x, y, s.size * (1 - pull * 0.5), Math.min(s.opacity + local, 1));
       });
 
       if (t === 1) {
@@ -147,9 +162,8 @@ if (!reduceMotion) {
 
   const button = document.querySelector("#contact .pill");
 
-  button.addEventListener("click", (e) => {
-    // skip the animation if the visitor has reduced motion on
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  button?.addEventListener("click", (e) => {
+    if (reduceMotion) return;
     e.preventDefault();
     if (mode !== "idle") return;
 
@@ -158,10 +172,12 @@ if (!reduceMotion) {
     stars.forEach((s) => {
       s.fromX = s.x + currentX;
       s.fromY = s.y + currentY;
+      s.delay = Math.random() * 0.6;
+      s.bend = (Math.random() - 0.5) * 80;
     });
 
     url = button.href;
-    canvas.style.zIndex = "100"; // bring stars to the front
+    canvas.style.zIndex = "100";
     startTime = performance.now();
     mode = "gather";
   });
@@ -184,3 +200,4 @@ if (!reduceMotion) {
   createStars();
   requestAnimationFrame(draw);
 })();
+<script async src="//www.instagram.com/embed.js"></script>

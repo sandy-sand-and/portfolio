@@ -1,4 +1,4 @@
-- { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
 body {
@@ -395,4 +395,121 @@ header .talk:hover {
     0 0 12px #f0705a,
     0 0 28px #f0705a,
     0 0 48px rgba(240, 112, 90, 0.6);
+}
+/* Hexagon link fills the whole shape */
+.skill-group .skills li a {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Video page */
+.page-title {
+  text-align: center;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  margin: 3rem 1rem 1rem;
+}
+.page-title span { color: #f0705a; }
+
+.video-card {
+  width: 90%;
+  max-width: 720px;
+  margin: 2.5rem auto;
+  padding: 1.2rem;
+  text-align: center;
+  background: #211d1d;
+  border: 1px solid #f0705a;
+  border-radius: 28px;
+}
+
+.video-card iframe,
+.video-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 18px;
+  background: #000;
+}
+
+.video-card h2 {
+  font-size: 1.6rem;
+  margin: 1rem 0 0.3rem;
+}
+
+/* Go Back button */
+.back-link {
+  display: inline-block;
+  margin: 1.5rem 0 0 5%;
+  padding: 0.5rem 1.3rem;
+  border: 1px solid #f0705a;
+  border-radius: 30px;
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.back-link:hover {
+  transform: translateX(-5px);
+  background-color: #f0705a;
+  box-shadow: 0 0 20px #f0705a;
+}
+
+/* Hero: animates when the page loads */
+@keyframes fadeUp {
+  from { opacity: 0; translate: 0 60px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+.circle, .headline, .photo, .intro, .name, .badge {
+  animation: fadeUp 1s ease both;
+}
+.headline { animation-delay: 0.2s; }
+.photo    { animation-delay: 0.4s; }
+.intro    { animation-delay: 0.6s; }
+.name     { animation-delay: 0.8s; }
+.badge    { animation-delay: 1s; }
+
+/* Scroll effect */
+.hero, section, footer {
+  will-change: opacity, scale, translate;
+}
+/* Instagram embeds */
+.video-card .instagram-media {
+  margin: 0 auto !important;
+  min-width: 0 !important;
+  max-width: 540px !important;
+  width: 100% !important;
+  border-radius: 18px !important;
+}
+/* Video grid: cards side by side, no extra border */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  width: 92%;
+  max-width: 1100px;
+  margin: 2.5rem auto;
+  align-items: start;
+}
+
+.video-grid .video-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.video-card .instagram-media {
+  margin: 0 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  border-radius: 18px !important;
 }
