@@ -16,19 +16,41 @@ const esc = (text) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[c]));
 
+let liveMode = false; // true if the full list could not be loaded
+let timer;
+
+// fetch JSON with a time limit and one retry
+async function getJSON(url, tries = 2) {
+  let lastError;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const controller = new AbortController();
+      const stop = setTimeout(() => controller.abort(), 10000);
+      const response = await fetch(url, { signal: controller.signal });
+      clearTimeout(stop);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
 // 1. Load the list of countries once
 async function loadCountries() {
   try {
-    const response = await fetch(`${API}/all?fields=name,cca3,flags,altSpellings`);
-    if (!response.ok) throw new Error("failed");
-    countries = await response.json();
+    countries = await getJSON(`${API}/all?fields=name,cca3,flags`);
     countries.sort((a, b) => a.name.common.localeCompare(b.name.common));
-    input.disabled = false;
-    input.focus();
     message.textContent = "";
-  } catch {
-    message.textContent = "Could not load countries. Check your internet and refresh the page.";
+  } catch (error) {
+    // fall back to searching the API live as the user types
+    console.error("Could not load the country list:", error);
+    liveMode = true;
+    message.textContent = "";
   }
+  input.disabled = false;
+  input.focus();
 }
 
 // 2. Find matches for what was typed
@@ -65,9 +87,41 @@ function highlight(name, text) {
 }
 
 function showSuggestions() {
+  if (liveMode) return searchLive();
+  renderSuggestions(findMatches(input.value));
+}
+
+// live search: ask the API for matches after the user pauses typing
+function searchLive() {
+  clearTimeout(timer);
+  const text = input.value.trim();
+  if (!text) return closeList();
+
+  timer = setTimeout(async () => {
+    let found = [];
+    try {
+      const data = await getJSON(`${API}/name/${encodeURIComponent(text)}?fields=name,cca3,flags`, 1);
+      const q = text.toLowerCase();
+      found = data
+        .sort((a, b) =>
+          Number(b.name.common.toLowerCase().startsWith(q)) -
+          Number(a.name.common.toLowerCase().startsWith(q)) ||
+          a.name.common.localeCompare(b.name.common))
+        .slice(0, 8);
+    } catch (error) {
+      if (!String(error.message).includes("404")) {
+        message.textContent = "Could not reach the countries service. Check your internet and try again.";
+      }
+    }
+    if (input.value.trim() === text) renderSuggestions(found); // ignore outdated answers
+  }, 300);
+}
+
+function renderSuggestions(found) {
   const text = input.value;
-  matches = findMatches(text);
+  matches = found;
   active = matches.length ? 0 : -1;
+  if (matches.length) message.textContent = "";
 
   if (!text.trim()) return closeList();
 
@@ -107,9 +161,7 @@ async function choose(country) {
 
   try {
     const fields = "name,flags,capital,population,region,subregion,languages,currencies,area,maps";
-    const response = await fetch(`${API}/alpha/${country.cca3}?fields=${fields}`);
-    if (!response.ok) throw new Error("failed");
-    const data = await response.json();
+    const data = await getJSON(`${API}/alpha/${country.cca3}?fields=${fields}`);
     showDetails(Array.isArray(data) ? data[0] : data);
     message.textContent = "";
   } catch {
