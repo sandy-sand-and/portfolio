@@ -9,14 +9,30 @@
 </head>
 <body>
   <main>
+    <a href="../index.html#projects" class="back-link">← Go Back</a>
+
     <h1>Country <span>Search</span></h1>
-    <form id="search-form">
-      <input id="search" type="text" placeholder="Type a country, e.g. India" autocomplete="off" required>
-      <button type="submit">Search</button>
+    <p class="subtitle">Start typing a country name and pick it from the list.</p>
+
+    <form id="search-form" autocomplete="off">
+      <div class="search-box">
+        <input
+          id="search"
+          type="text"
+          placeholder="Type a country, e.g. India"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="suggestions"
+          aria-autocomplete="list"
+          disabled>
+        <ul id="suggestions" role="listbox" hidden></ul>
+      </div>
     </form>
-    <p id="message"></p>
-    <div id="results"></div>
+
+    <p id="message">Loading countries...</p>
+    <section id="details" aria-live="polite"></section>
   </main>
+
   <script src="script.js"></script>
 </body>
 </html>
