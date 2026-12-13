@@ -1,4 +1,6 @@
-const API = "https://restcountries.com/v3.1";
+const API_KEY = "rc_live_7cfafb25e0954326beb95311592f8709";
+  .then(function (response) { return response.json(); })
+  .then(function (data) { console.log(data); });
 
 const input = document.getElementById("search");
 const form = document.getElementById("search-form");
